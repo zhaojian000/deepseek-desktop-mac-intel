@@ -41,7 +41,7 @@ npx -y pnpm@11.28.5 run package:desktop:mac:x64:unsigned
 
 ## 自动更新
 
-`scripts/build-release.sh` 会检查官方桌面 stable 版本 feed，确认上游存在对应的 `dsh-v<version>` tag，在独立 git worktree 中构建 Intel DMG，然后发布 GitHub Release。
+`scripts/build-release.sh` 会检查官方桌面 stable 版本 feed，确认上游存在对应的 `dsh-v<version>` tag，在独立源码目录 `/Users/zhaojian/workSpace/dsh-intel-src` 中同步并检出该 tag、构建 Intel DMG，然后发布 GitHub Release。
 
 `scripts/install-launchd.sh` 会安装一个每日运行的用户级 LaunchAgent。日志位于 `~/Library/Logs/dsh-intel-release.log`。
 
@@ -49,7 +49,7 @@ npx -y pnpm@11.28.5 run package:desktop:mac:x64:unsigned
 ./scripts/install-launchd.sh
 ```
 
-可用环境变量覆盖：`UPSTREAM_REPO`、`WORKTREE_DIR`、`RELEASE_REPO`、`PROXY_URL`、`FEED_URL`、`NODE_BIN_DIR`、`PUBLISH_ONLY=1`。
+可用环境变量覆盖：`BUILD_DIR`、`SEED_REPO`、`REPO_URL`、`RELEASE_REPO`、`PROXY_URL`、`FEED_URL`、`NODE_BIN_DIR`、`PUBLISH_ONLY=1`。
 
 ## 许可证
 

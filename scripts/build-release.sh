@@ -1,11 +1,12 @@
 #!/bin/zsh
-# Check the official DeepSeek Harness desktop stable feed, build the matching
-# Intel (x86_64) unsigned DMG in a dedicated worktree, and publish it as a
-# GitHub Release in RELEASE_REPO.
+# Check the official DeepSeek Harness desktop stable feed, sync the matching
+# upstream tag into a standalone source directory, build the Intel (x86_64)
+# unsigned DMG, and publish it as a GitHub Release in RELEASE_REPO.
 set -euo pipefail
 
-UPSTREAM_REPO="${UPSTREAM_REPO:-/Users/zhaojian/workSpace/deepseek-harness}"
-WORKTREE_DIR="${WORKTREE_DIR:-/Users/zhaojian/workSpace/dsh-intel-build}"
+BUILD_DIR="${BUILD_DIR:-/Users/zhaojian/workSpace/dsh-intel-src}"
+SEED_REPO="${SEED_REPO:-/Users/zhaojian/workSpace/deepseek-harness}"
+REPO_URL="${REPO_URL:-https://github.com/deepseek-ai/deepseek-harness.git}"
 RELEASE_REPO="${RELEASE_REPO:-zhaojian000/deepseek-desktop-mac-intel}"
 PROXY_URL="${PROXY_URL:-http://127.0.0.1:7897}"
 FEED_URL="${FEED_URL:-https://download.deepseek.com/dsh-desk/feeds/mac-arm64/stable-mac.yml}"
@@ -31,7 +32,7 @@ if [[ -n "$PROXY_URL" ]]; then
 fi
 
 LOG_FILE="${LOG_FILE:-$HOME/Library/Logs/dsh-intel-release.log}"
-log() { print -r -- "[$(date -u +%FT%TZ)] $*" }
+log() { print -r -- "[$(date -u +%FT%TZ)] $*"; }
 notify() { osascript -e "display notification \"$1\" with title \"DSH Intel release\"" >/dev/null 2>&1 || true; }
 
 LOCK_DIR="${TMPDIR:-/tmp}/dsh-intel-release.lock"
@@ -47,6 +48,7 @@ if [[ -z "$VERSION" ]]; then
   notify "无法读取官方版本"
   exit 1
 fi
+log "official version: $VERSION"
 
 if gh release view "v$VERSION" --repo "$RELEASE_REPO" >/dev/null 2>&1; then
   log "release v$VERSION already exists in $RELEASE_REPO; skipping"
@@ -55,38 +57,42 @@ fi
 
 TAG="dsh-v$VERSION"
 if [[ "$PUBLISH_ONLY" != 1 ]]; then
-  git -C "$UPSTREAM_REPO" fetch --tags --quiet
-  COMMIT=$(git -C "$UPSTREAM_REPO" rev-parse "refs/tags/$TAG^{commit}" 2>/dev/null) || {
-    log "official tag $TAG is not available in $UPSTREAM_REPO"
-    notify "官方标签 $TAG 尚未出现"
-    exit 1
-  }
-
-  if [[ -e "$WORKTREE_DIR/.git" ]]; then
-    git -C "$WORKTREE_DIR" fetch --tags --quiet
-    git -C "$WORKTREE_DIR" checkout --detach "$TAG" --quiet
-    git -C "$WORKTREE_DIR" reset --hard --quiet "$TAG"
-    git -C "$WORKTREE_DIR" clean -fd --quiet
-  else
-    git -C "$UPSTREAM_REPO" worktree prune
-    git -C "$UPSTREAM_REPO" worktree add --detach "$WORKTREE_DIR" "$TAG"
-    if [[ -d "$UPSTREAM_REPO/apps/desktop/.desktop-build/downloads" ]]; then
-      mkdir -p "$WORKTREE_DIR/apps/desktop/.desktop-build"
-      cp -R "$UPSTREAM_REPO/apps/desktop/.desktop-build/downloads" "$WORKTREE_DIR/apps/desktop/.desktop-build/"
+  if [[ ! -d "$BUILD_DIR/.git" ]]; then
+    log "creating source directory $BUILD_DIR"
+    if [[ -d "$SEED_REPO/.git" ]]; then
+      git clone --local "$SEED_REPO" "$BUILD_DIR"
+      git -C "$BUILD_DIR" remote set-url origin "$REPO_URL"
+    else
+      git clone "$REPO_URL" "$BUILD_DIR"
+    fi
+    if [[ -d "$SEED_REPO/apps/desktop/.desktop-build/downloads" ]]; then
+      mkdir -p "$BUILD_DIR/apps/desktop/.desktop-build"
+      cp -R "$SEED_REPO/apps/desktop/.desktop-build/downloads" "$BUILD_DIR/apps/desktop/.desktop-build/"
     fi
   fi
 
+  git -C "$BUILD_DIR" fetch --tags --quiet
+  COMMIT=$(git -C "$BUILD_DIR" rev-parse "refs/tags/$TAG^{commit}" 2>/dev/null) || {
+    log "official tag $TAG is not available from $REPO_URL"
+    notify "官方标签 $TAG 尚未出现"
+    exit 1
+  }
+  git -C "$BUILD_DIR" checkout --detach "$TAG" --quiet
+  git -C "$BUILD_DIR" reset --hard --quiet "$TAG"
+  git -C "$BUILD_DIR" clean -fd --quiet
+  log "synced $TAG ($COMMIT) in $BUILD_DIR"
+
   (
-    cd "$WORKTREE_DIR"
+    cd "$BUILD_DIR"
     npx -y pnpm@11.28.5 install --frozen-lockfile
     npx -y pnpm@11.28.5 run package:desktop:mac:x64:unsigned
   ) 2>&1 | tee -a "$LOG_FILE"
 else
-  COMMIT=$(git -C "$UPSTREAM_REPO" rev-parse "refs/tags/$TAG^{commit}" 2>/dev/null || echo unknown)
-  log "PUBLISH_ONLY=1; using existing DMG for $VERSION"
+  COMMIT=$(git -C "$BUILD_DIR" rev-parse "refs/tags/$TAG^{commit}" 2>/dev/null || echo unknown)
+  log "PUBLISH_ONLY=1; using existing DMG for $VERSION in $BUILD_DIR"
 fi
 
-SRC="$WORKTREE_DIR/apps/desktop/.desktop-build/targets/mac-x64/unsigned-artifacts/deepseek-harness-$VERSION-mac-x64-unsigned.dmg"
+SRC="$BUILD_DIR/apps/desktop/.desktop-build/targets/mac-x64/unsigned-artifacts/deepseek-harness-$VERSION-mac-x64-unsigned.dmg"
 if [[ ! -f "$SRC" ]]; then
   log "DMG not found: $SRC"
   notify "未找到 $VERSION 的 DMG"

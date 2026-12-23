@@ -8,6 +8,21 @@
 - 安装包：`deepseek-desktop-mac-intel.dmg`
 - 每个 Release 附带 `SHA256SUMS.txt`（校验）和 `BUILD_INFO.txt`（版本、tag、commit、构建时间）
 
+### 国内加速
+
+GitHub 直连较慢时，可在原下载链接前拼接第三方镜像前缀（如 `https://gh-proxy.com/`）：
+
+```sh
+curl -L -C - -o deepseek-desktop-mac-intel.dmg \
+  "https://gh-proxy.com/https://github.com/zhaojian000/deepseek-desktop-mac-intel/releases/download/v<version>/deepseek-desktop-mac-intel.dmg"
+```
+
+镜像为第三方转发，可用性不保证；下载后务必校验 SHA-256：
+
+```sh
+shasum -a 256 deepseek-desktop-mac-intel.dmg
+```
+
 ## 安装
 
 要求：Intel Mac，macOS 13.5 或更高。

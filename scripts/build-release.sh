@@ -122,6 +122,7 @@ Unofficial Intel (x86_64) macOS build of DeepSeek Harness Desktop, built from up
 - Requires macOS 13.5 or later on an Intel Mac.
 - Manual updates only; no auto-update feed.
 - Verify \`SHA256SUMS.txt\` before installing.
+- In mainland China, if GitHub downloads are slow, prepend a mirror prefix (e.g. \`https://gh-proxy.com/\`) to the download URL, then verify the SHA-256.
 - Not affiliated with or endorsed by DeepSeek. Upstream source code is MIT-licensed.
 EOF
 

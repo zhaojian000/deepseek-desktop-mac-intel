@@ -118,12 +118,15 @@ SHA=$(awk '{print $1}' "$STAGE/SHA256SUMS.txt")
 cat > "$STAGE/RELEASE_NOTES.md" <<EOF
 Unofficial Intel (x86_64) macOS build of DeepSeek Harness Desktop, built from upstream tag \`$TAG\` (\`$COMMIT\`).
 
+基于上游 tag \`$TAG\`（\`$COMMIT\`）构建的 DeepSeek Harness Desktop Intel（x86_64）macOS 非官方版本。
+
 - Unsigned and not notarized. On first launch approve it in System Settings → Privacy & Security, or run \`xattr -dr com.apple.quarantine "/Applications/DeepSeek Harness.app"\`.
-- Requires macOS 13.5 or later on an Intel Mac.
-- Manual updates only; no auto-update feed.
-- Verify \`SHA256SUMS.txt\` before installing.
-- In mainland China, if GitHub downloads are slow, prepend a mirror prefix (e.g. \`https://gh-proxy.com/\`) to the download URL, then verify the SHA-256.
-- Not affiliated with or endorsed by DeepSeek. Upstream source code is MIT-licensed.
+- 未签名且未公证。首次打开若被拦截，请在系统设置 → 隐私与安全性中点击“仍要打开”，或执行上述命令。
+- Requires macOS 13.5 or later on an Intel Mac. / 要求 Intel Mac，macOS 13.5 或更高。
+- Manual updates only; no auto-update feed. / 仅手动更新，不包含自动更新。
+- Verify \`SHA256SUMS.txt\` before installing. / 安装前请用 \`SHA256SUMS.txt\` 校验。
+- In mainland China, if GitHub downloads are slow, prepend a mirror prefix (e.g. \`https://gh-proxy.com/\`) to the download URL, then verify the SHA-256. / 国内下载较慢时可在链接前拼接镜像前缀（如 \`https://gh-proxy.com/\`），下载后请校验 SHA-256。
+- Not affiliated with or endorsed by DeepSeek. Upstream source code is MIT-licensed. / 非官方构建，与 DeepSeek 官方无关。上游源码为 MIT 许可。
 EOF
 
 if [[ "$VERSION" == *-* ]]; then

@@ -116,8 +116,6 @@ SHA=$(awk '{print $1}' "$STAGE/SHA256SUMS.txt")
   print -r -- "cta: unofficial build; not affiliated with or endorsed by DeepSeek"
 } > "$STAGE/BUILD_INFO.txt"
 cat > "$STAGE/RELEASE_NOTES.md" <<EOF
-## English
-
 Unofficial Intel (x86_64) macOS build of DeepSeek Harness Desktop, built from upstream tag \`$TAG\` (\`$COMMIT\`).
 
 - Unsigned and not notarized. On first launch approve it in System Settings → Privacy & Security, or run \`xattr -dr com.apple.quarantine "/Applications/DeepSeek Harness.app"\`.
@@ -127,7 +125,7 @@ Unofficial Intel (x86_64) macOS build of DeepSeek Harness Desktop, built from up
 - In mainland China, if GitHub downloads are slow, prepend a mirror prefix (e.g. \`https://gh-proxy.com/\`) to the download URL, then verify the SHA-256.
 - Not affiliated with or endorsed by DeepSeek. Upstream source code is MIT-licensed.
 
-## 简体中文
+---
 
 基于上游 tag \`$TAG\`（\`$COMMIT\`）构建的 DeepSeek Harness Desktop Intel（x86_64）macOS 非官方版本。
 
